@@ -106,86 +106,59 @@ To force full NL preparation locally, set `export MAP_AREA="nl"`.
 NB: this step is only required if you ever need to prepare DEM. Normally you download
 the already prepared files for Hillshade and Contours via `tools/download.sh dem` (see above).
                                                           
-To prepare entire NL you will need storage for about 600GB. If you only download the already prepared
-(dem/output) files, about 100GB is needed. All DEM processing is initiated from the `tools/dem` dir.
+To prepare entire NL with neighboring country areas, you will need storage for about 1 TB. 
+If you only download the already prepared (dem/output) files, about 500GB is needed. 
+All DEM processing, if you generate yourself, is executed using tooling from the [map5dem](https://github.com/map5nl/map5dem/) repository.
 
 The processing is MAP_AREA-aware, so you can test for small areas.
 
 ### Download Ready files
 
-Use this to download entire NL (hillshade and contours in 5m and 05m). No local preparation needed:
+Use this to download entire NL+BE+DE (hillshade and contours in 5m and 05m). No local preparation needed:
 
 ``` {.bash linenums="1"}
-cd tools/dem
-./dem-download.sh output
-```
-
-### Preparing: Download, shrink and fill holes
-
-Use this to prepare small area mainly. 
-Using `tools/dem-prepare.sh <muiden|utrecht|nl> 5m [05m]`. 
-
-Full NL, all resolutions:
-
-
-``` {.bash linenums="1"}
-
 cd tools
-./dem-prepare.sh nl 5m 05m
+./download.sh dem
 ```
 
-Takes about 40h. About 1370 DTM tiff files per resolution.
-But cleaned and lossless compressed TIFF input files are produced. 
-Only needed once. Hillshade and Contour generation are separate
-steps using the result of this step.
+### Preparing Hillshade and Contour lines
 
-Some warnings, possibly rounding issues (?).
+Use this to prepare a small area mainly. 
+Use the Docker Image and related scripts from the [map5dem project](https://github.com/map5nl/map5dem/).
+See the [README](https://github.com/map5nl/map5dem/blob/main/README.md) there.
+The hosted Docker Image is on https://hub.docker.com/repository/docker/map5/map5dem/general.
 
-```
-Warning 1: The definition of geographic CRS EPSG:4289 got from 
-GeoTIFF keys is not the same as the one from the EPSG registry, 
-which may cause issues during reprojection operations. Set GTIFF_SRS_SOURCE 
-configuration option to EPSG to use official parameters (overriding the ones from GeoTIFF keys), 
-or to GEOKEYS to use custom values from GeoTIFF keys and drop the EPSG code.
+Use the following steps to prepare locally, beware that 1TB diskspace is needed for a full NLE+BE+DE area!
+Start with a small area like `nlvaals-5m`.
 
-```
-
-For local, small area (muiden or utrecht)
+Steps:
 
 ``` {.bash linenums="1"}
 
-cd tools/dem
-./dem-prepare.sh muiden 5m 05m
+git clone https://github.com/map5nl/map5dem.git 
+cd map5dem.git
+
+# Test environment vars
+. env.sh
+
+# You may need to set DATA_DIR for map5 data, and also ${DATA_DIR}/dem must be present.
+
+# test the Docker Image with any command
+./run-docker.sh gdalinfo --version
+
+# Test a very small area and low resolution
+./dem-process.sh nlvaals-5m
+
+# Shorthand: process all of Vaals area (NL+BE+DE) (5m and 50cm) into hillshade+contours
+./dem-process-vaals.sh 
 ```
 
-### Generate Hillshade
+The main scripts:
 
-
-``` {.bash linenums="1"}
-
-cd tools/dem
-./dem-hillshade.sh 5m 05m
-```
-
-Generates one GeoTIFF with b&w hillshade per resolution.
-Start za 11 juni, 2022, 19:45. Ready  june 12, 04:08. About 8.5 hrs. 
-
-Tip: You may run any command using the GDAL Docker Image. You need to be in the `docker` subdir.
-
-``` {.bash linenums="1"}
-
-cd tools/dem/docker
-`./run-docker.sh "gdalinfo /data/output/5m/hillshade-5m.tif"`
-```
-
-### Generate Contour Lines
-
-``` {.bash linenums="1"}
-
-cd tools
-./dem-contours.sh
-
-```
+* `dem-process.sh` - generic command to process a source via its 'Justfile'
+* `dem-process-nl.sh` - process all of NL (5m and 50cm) into hillshade+contours
+* `dem-process-vaals.sh` - process all of Vaals area (NL+BE+DE) (5m and 50cm) into hillshade+contours
+* `dem-process-nlbede.sh` - process ALL OF NL+BE+DE (5m and 50cm) into hillshade+contours LONG!
 
 ## 4. Sea and Water Shapes (Sea Only)
 

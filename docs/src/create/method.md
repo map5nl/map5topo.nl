@@ -84,7 +84,6 @@ For changes under `tools` the following applies:
 
 * `tools/mapnik`: the MapProxy service will automatically reload the Mapnik config (Layers/Styles)
 * `tools/etl`: no effect, any ETL needs to be run manually on the server, as these may be long-duration processes
-* `tools/dem`: no effect, as these may be long-duration processes
 * `tools/qgis`: no effect, basically the QGIS Inspector project connects to the `service/featureserv` via OGC Feature REST API
 
 ## 4. Inspection

@@ -25,7 +25,7 @@ This part is common for both Raster and Vector Tiles:
 
 * bottom green boxes: raw datasets
 * ETL is [Extract Transform Load](https://en.wikipedia.org/wiki/Extract,_transform,_load), basically data conversion & transformation from raw to "manageable" data
-* ETL: [GDAL](https://gdal.org/) - `gdaldem` tooling to convert raw DEM height data to hillshade (GeoTIFF)
+* ETL: [map5dem](https://github.com/map5nl/map5dem/) - tooling using GDAL to convert raw DEM height data to hillshade (GeoTIFF)
 * ETL: also extract (Vector) Contour lines from DEM and store in PostGIS
 * ETL: [osm2pgsql](https://osm2pgsql.org/) converts raw OpenStreetMap data files (.pbf) to PostGIS
 * ETL: [NLExtract](https://nlextract.nl) converts Dutch Key Registry data, usually GML, to PostGIS
